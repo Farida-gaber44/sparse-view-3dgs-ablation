@@ -52,6 +52,8 @@ class Context:
     seed: int = 0                    # used by the C4 switch (random points); InstantSplat itself seeds training with 0
     env_file: str = ""               # package list of this Colab session (written once per session)
     reuse: dict = field(default_factory=lambda: {"C3": "C3_baseline"})   # finished baseline runs count as C3
+    results_name: str = "results"    # folder under <drive> that receives the runs ("results_final" for the paper)
+    save_model_scenes: tuple = ()    # keep the trained Gaussians (point_cloud.ply + cfg) on Drive for these scenes
     use_init_cache: bool = True      # reuse the saved MASt3R output (init_geo) for every config of a scene/photo count
 
 
@@ -181,7 +183,7 @@ class VramSampler(threading.Thread):
 
 
 def result_dir(ctx, config, scene, n_views):
-    return f"{ctx.drive}/results/{config}/{scene}/{n_views}_views"
+    return f"{ctx.drive}/{ctx.results_name}/{config}/{scene}/{n_views}_views"
 
 
 def is_done(path):
@@ -279,6 +281,12 @@ def run_one(ctx, config, scene, n_views, force=False, dry_run=False):
         if os.path.exists(f"{model}/{f}"):
             shutil.copy(f"{model}/{f}", drive_dir)
     shutil.copytree(renders, f"{drive_dir}/test_renders", dirs_exist_ok=True)
+    if scene in ctx.save_model_scenes:                       # trained model, needed to render again later
+        os.makedirs(f"{drive_dir}/model", exist_ok=True)
+        shutil.copy(f"{model}/point_cloud/iteration_{ctx.iters}/point_cloud.ply", f"{drive_dir}/model/point_cloud.ply")
+        for f in ["cfg_args", "cameras.json"]:
+            if os.path.exists(f"{model}/{f}"):
+                shutil.copy(f"{model}/{f}", f"{drive_dir}/model/{f}")
 
     result = dict(config=config, config_label=cfg["label"], scene=scene, n_views=n_views,
                   psnr=m["PSNR"], ssim=m["SSIM"], lpips=m["LPIPS"],
