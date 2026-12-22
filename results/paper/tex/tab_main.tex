@@ -1,0 +1,14 @@
+\begin{tabular}{lccccccccc}
+\toprule
+ & \multicolumn{3}{c}{PSNR $\uparrow$} & \multicolumn{3}{c}{SSIM $\uparrow$} & \multicolumn{3}{c}{LPIPS $\downarrow$} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Configuration & 3 & 6 & 9 & 3 & 6 & 9 & 3 & 6 & 9 \\
+\midrule
+C1 (reference poses) & 14.67 & 16.09 & 17.02 & 0.295 & 0.348 & 0.387 & 0.571 & 0.482 & 0.443 \\
+C2 (MASt3R, no refinement) & \textbf{14.84} & \textbf{16.32} & \textbf{17.21} & \textbf{0.316} & 0.368 & 0.402 & \textbf{0.548} & 0.467 & 0.428 \\
+C3 (full InstantSplat) & 14.78 & 16.27 & 17.19 & 0.311 & \textbf{0.372} & \textbf{0.406} & 0.549 & \textbf{0.465} & \textbf{0.425} \\
+C4 (random points) & 14.29 & 14.84 & 15.29 & 0.298 & 0.279 & 0.308 & 0.669 & 0.636 & 0.646 \\
+\midrule
+\multicolumn{10}{l}{\footnotesize Standard deviation over scenes (PSNR, dB): C1 1.07/1.15/1.61; C2 1.02/1.10/1.43; C3 1.04/1.19/1.48; C4 1.82/1.20/1.17} \\
+\bottomrule
+\end{tabular}

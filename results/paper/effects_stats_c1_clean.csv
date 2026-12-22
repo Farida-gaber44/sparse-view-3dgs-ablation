@@ -1,0 +1,37 @@
+effect,metric,views,scenes,n,mean,sd,ci_low,ci_high,wilcoxon_p,n_positive
+RQ1 poses (C1 - C2),psnr,3,bicycle counter garden kitchen room treehill,6,-0.1977,0.1452,-0.3501,-0.0453,0.0312,0
+RQ1 poses (C1 - C2),psnr,6,counter garden kitchen room treehill,5,-0.3662,0.2444,-0.6696,-0.0628,0.0625,0
+RQ1 poses (C1 - C2),psnr,9,counter garden kitchen room treehill,5,-0.1601,0.1775,-0.3805,0.0603,0.125,1
+RQ1 poses (C1 - C2),psnr,all,counter garden kitchen room treehill,5,-0.2457,0.1309,-0.4082,-0.0831,0.0625,0
+RQ1 poses (C1 - C2),ssim,3,bicycle counter garden kitchen room treehill,6,-0.0267,0.0173,-0.0448,-0.0086,0.0312,0
+RQ1 poses (C1 - C2),ssim,6,counter garden kitchen room treehill,5,-0.0319,0.0162,-0.052,-0.0118,0.0625,0
+RQ1 poses (C1 - C2),ssim,9,counter garden kitchen room treehill,5,-0.0185,0.0245,-0.0489,0.0119,0.3125,2
+RQ1 poses (C1 - C2),ssim,all,counter garden kitchen room treehill,5,-0.0269,0.0173,-0.0484,-0.0054,0.0625,0
+RQ1 poses (C1 - C2),lpips,3,bicycle counter garden kitchen room treehill,6,0.0271,0.0251,0.0007,0.0534,0.0312,6
+RQ1 poses (C1 - C2),lpips,6,counter garden kitchen room treehill,5,0.0156,0.0186,-0.0074,0.0387,0.125,4
+RQ1 poses (C1 - C2),lpips,9,counter garden kitchen room treehill,5,0.0167,0.0259,-0.0154,0.0489,0.3125,3
+RQ1 poses (C1 - C2),lpips,all,counter garden kitchen room treehill,5,0.0213,0.0165,0.0008,0.0418,0.0625,5
+RQ2 3D points (C3 - C4),psnr,3,bicycle bonsai counter garden kitchen room stump treehill,8,0.4858,1.4536,-0.7295,1.701,0.6406,4
+RQ2 3D points (C3 - C4),psnr,6,bicycle bonsai counter garden kitchen room stump treehill,8,1.43,1.7347,-0.0203,2.8803,0.0547,6
+RQ2 3D points (C3 - C4),psnr,9,bicycle bonsai counter garden kitchen room stump treehill,8,1.9006,1.7251,0.4584,3.3428,0.0234,7
+RQ2 3D points (C3 - C4),psnr,all,bicycle bonsai counter garden kitchen room stump treehill,8,1.2721,1.1705,0.2935,2.2507,0.0391,6
+RQ2 3D points (C3 - C4),ssim,3,bicycle bonsai counter garden kitchen room stump treehill,8,0.0132,0.0371,-0.0178,0.0442,0.3125,5
+RQ2 3D points (C3 - C4),ssim,6,bicycle bonsai counter garden kitchen room stump treehill,8,0.0929,0.1067,0.0037,0.1821,0.1094,5
+RQ2 3D points (C3 - C4),ssim,9,bicycle bonsai counter garden kitchen room stump treehill,8,0.0977,0.1125,0.0036,0.1918,0.1094,5
+RQ2 3D points (C3 - C4),ssim,all,bicycle bonsai counter garden kitchen room stump treehill,8,0.0679,0.0814,-0.0001,0.136,0.1094,5
+RQ2 3D points (C3 - C4),lpips,3,bicycle bonsai counter garden kitchen room stump treehill,8,-0.1194,0.0632,-0.1722,-0.0666,0.0078,0
+RQ2 3D points (C3 - C4),lpips,6,bicycle bonsai counter garden kitchen room stump treehill,8,-0.1716,0.0863,-0.2438,-0.0995,0.0078,0
+RQ2 3D points (C3 - C4),lpips,9,bicycle bonsai counter garden kitchen room stump treehill,8,-0.2214,0.0673,-0.2777,-0.1652,0.0078,0
+RQ2 3D points (C3 - C4),lpips,all,bicycle bonsai counter garden kitchen room stump treehill,8,-0.1708,0.0669,-0.2268,-0.1149,0.0078,0
+RQ3 refinement (C3 - C2),psnr,3,bicycle bonsai counter garden kitchen room stump treehill,8,-0.0626,0.1215,-0.1641,0.039,0.25,3
+RQ3 refinement (C3 - C2),psnr,6,bicycle bonsai counter garden kitchen room stump treehill,8,-0.0464,0.2336,-0.2417,0.1489,1.0,4
+RQ3 refinement (C3 - C2),psnr,9,bicycle bonsai counter garden kitchen room stump treehill,8,-0.0155,0.1413,-0.1336,0.1026,0.7422,4
+RQ3 refinement (C3 - C2),psnr,all,bicycle bonsai counter garden kitchen room stump treehill,8,-0.0415,0.113,-0.1359,0.053,0.4609,3
+RQ3 refinement (C3 - C2),ssim,3,bicycle bonsai counter garden kitchen room stump treehill,8,-0.0048,0.0075,-0.0111,0.0015,0.1094,2
+RQ3 refinement (C3 - C2),ssim,6,bicycle bonsai counter garden kitchen room stump treehill,8,0.0033,0.0116,-0.0064,0.013,0.4609,5
+RQ3 refinement (C3 - C2),ssim,9,bicycle bonsai counter garden kitchen room stump treehill,8,0.0046,0.0101,-0.0039,0.0131,0.1094,7
+RQ3 refinement (C3 - C2),ssim,all,bicycle bonsai counter garden kitchen room stump treehill,8,0.001,0.0071,-0.0049,0.007,0.3828,5
+RQ3 refinement (C3 - C2),lpips,3,bicycle bonsai counter garden kitchen room stump treehill,8,0.0013,0.0049,-0.0028,0.0053,0.4609,6
+RQ3 refinement (C3 - C2),lpips,6,bicycle bonsai counter garden kitchen room stump treehill,8,-0.0023,0.0035,-0.0052,0.0006,0.1484,2
+RQ3 refinement (C3 - C2),lpips,9,bicycle bonsai counter garden kitchen room stump treehill,8,-0.0032,0.0073,-0.0092,0.0029,0.3828,3
+RQ3 refinement (C3 - C2),lpips,all,bicycle bonsai counter garden kitchen room stump treehill,8,-0.0014,0.0033,-0.0042,0.0014,0.3125,3

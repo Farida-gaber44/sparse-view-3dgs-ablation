@@ -1,0 +1,417 @@
+% Draft structured as an IEEE journal article (IEEE Access target): abstract <= 250 words without abbreviations
+% or math, alphabetical Index Terms, IEEE numbered references, AI-use disclosure in the Acknowledgment.
+% This generic article class is a stand-in: move the body into the official IEEE Access LaTeX template before
+% submission (double column; the template also adds author biographies). Tables and plots in generated/ are written by scripts/paper_stats.py;
+% do not type numbers into the tables by hand. Compile: pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{figures/}{generated/}}
+\newcommand{\tabdir}{generated}
+\newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+
+\title{What Makes Foundation-Model-Based Sparse-View 3D Gaussian Splatting Work?\\
+\large A Controlled Ablation of Predicted Poses, Predicted Points and Pose Refinement}
+\author{\todo{Authors and affiliations to be added}}
+\date{}
+
+\begin{document}
+\maketitle
+
+% =====================================================================================================
+\begin{abstract}
+Sparse-view novel view synthesis with Gaussian splatting increasingly relies on three-dimensional foundation models,
+which predict camera poses and a dense point cloud directly from a few unposed photographs. Pipelines such as
+InstantSplat combine three ingredients: predicted camera poses, predicted points that initialize the scene, and joint
+pose refinement during training. Their separate contributions have only been measured with dense captures or one
+view count. We present a controlled ablation study that changes one ingredient at a time,
+with four configurations, three, six and nine training views and eight Mip-NeRF 360 scenes (96 runs, one
+fixed protocol). The predicted points are the decisive ingredient: replacing them with the same number
+of random points worsens perceptual similarity in every scene and at every view count, and lowers the peak
+signal-to-noise ratio by up to 1.9 dB with nine views. Pose refinement has no measurable effect, changing image
+quality by less than 0.1 dB on average and the camera rotation error by at most 0.11 degrees. Unexpectedly,
+replacing the predicted training poses with the accurate reference poses of the dataset does not help but slightly
+lowers quality, by 0.2 dB on average, and this holds after removing runs with a poor frame alignment. These
+results reverse earlier dense-view findings, in which pose refinement mattered and random points were competitive.
+They suggest that, with few views, the consistency between the predicted points and cameras matters more than the
+accuracy of the cameras alone. All code and per-run results are released.
+\end{abstract}
+
+\noindent\textbf{\textit{Index Terms}}---Ablation study, camera pose estimation, Gaussian splatting, novel view
+synthesis, sparse-view reconstruction, three-dimensional foundation models.
+
+% =====================================================================================================
+\section{Introduction}
+3D Gaussian Splatting (3DGS)~\cite{kerbl2023gaussian} reconstructs a scene from photographs as a set of coloured
+3D Gaussians that can be rendered from new viewpoints in real time. Like neural radiance fields~\cite{mildenhall2020nerf},
+it needs the camera pose of every training photo and is usually initialized from a sparse point cloud, both
+computed by Structure-from-Motion (SfM) such as COLMAP~\cite{schoenberger2016sfm}. With only a handful of photos,
+SfM often fails, and this is exactly the setting of many practical captures.
+
+3D foundation models such as DUSt3R~\cite{wang2024dust3r}, MASt3R~\cite{leroy2024mast3r} and VGGT~\cite{wang2025vggt}
+remove this dependency: from a few unposed images they predict camera poses and dense 3D points in one pass.
+InstantSplat~\cite{fan2024instantsplat} builds a sparse-view 3DGS pipeline on MASt3R and adds a third ingredient,
+joint optimization of the camera poses and the Gaussians. Its accuracy and speed have made it a standard baseline
+for sparse-view, pose-free 3DGS~\cite{bao2025free360,hofer2026pigs,li2025sdigs}.
+
+It is not known how much each of the three ingredients contributes to the final quality when only a few views are
+available. Existing evidence comes from dense captures~\cite{liu2025vggtx,foroutan2024evaluating,desiatov2026role},
+from a single number of views~\cite{tang2024spars3r,fan2024instantsplat}, or from cumulative ablations that add parts
+one after another~\cite{fan2024instantsplat,hofer2026pigs}. In particular, the dense-view ablation of
+VGGT-X~\cite{liu2025vggtx} found that pose refinement matters a great deal and that random points are about as good
+as predicted points. Whether this holds with 3 to 9 photos, where the predicted geometry is the only source of 3D
+structure, is open. A comparison between predicted and reference camera poses inside the same pipeline, with the
+same points, has not been reported.
+
+We answer three research questions with a controlled ablation of InstantSplat on Mip-NeRF~360~\cite{barron2022mipnerf360}:
+\begin{description}
+  \item[RQ1 (poses)] Does replacing the predicted training poses by accurate reference poses improve quality?
+  \item[RQ2 (points)] How much do the predicted 3D points contribute compared with random points?
+  \item[RQ3 (refinement)] How much does joint pose refinement contribute?
+\end{description}
+Our contributions are:
+(i) a one-change-at-a-time design with four configurations at 3, 6 and 9 views on eight scenes (96 runs) under a
+fixed protocol, code version and GPU type;
+(ii) paired statistics per scene with confidence intervals and non-parametric tests, reported for PSNR, SSIM and
+LPIPS and for the camera pose error;
+(iii) the finding that, in the sparse regime, the predicted points dominate, pose refinement does not help, and
+accurate reference poses do not help either;
+(iv) a released, resumable pipeline with automatic checks that each switch does what it claims.
+
+% =====================================================================================================
+\section{Related Work}
+\paragraph{Sparse-view 3DGS with known poses.}
+Few-shot methods such as FSGS~\cite{zhu2024fsgs} add depth priors and densification strategies to 3DGS but use
+camera poses computed by SfM from all images of the scene, which are not available in a real sparse capture;
+MS-GS~\cite{li2025msgs} explicitly points out this issue. Surveys of the field are given in~\cite{younis2025survey}.
+
+\paragraph{Pose-free and foundation-model-based 3DGS.}
+COLMAP-free 3DGS~\cite{fu2024cf3dgs} estimates poses progressively from ordered video frames. Feed-forward models
+such as NoPoSplat~\cite{ye2024noposplat} predict Gaussians directly from unposed image pairs but are trained for
+specific datasets. InstantSplat~\cite{fan2024instantsplat} initializes poses and Gaussians from MASt3R and refines
+both jointly; it is the pipeline we study. Free360~\cite{bao2025free360} uses InstantSplat as a baseline on
+Mip-NeRF~360 with 3, 6 and 9 views, which gives us a reproduction target. Later work replaces or augments the
+foundation model: Pi-GS~\cite{hofer2026pigs} uses $\pi^3$, SDI-GS~\cite{li2025sdigs} selects points by segmentation,
+He et al.~\cite{he2025extremely} add dense stereo initialization and diffusion pseudo-views, 3R-GS~\cite{huang2025threergs}
+and Dalal et al.~\cite{dalal2026fast} optimize poses together with 3DGS for denser captures. These works propose new methods; their ablations are
+cumulative or do not separate poses, points and refinement.
+
+\paragraph{The role of initialization and poses.}
+Foroutan et al.~\cite{foroutan2024evaluating} and Desiatov and Sattler~\cite{desiatov2026role} compare point
+initializations, including random points, with known cameras and dense views. Zhou et al.~\cite{zhou2025initialize}
+show that initialization is decisive for sparse-view 3DGS but keep the dataset poses. SPARS3R~\cite{tang2024spars3r}
+compares SfM and MASt3R points and reports the pose error of InstantSplat at one view count. VGGT-X~\cite{liu2025vggtx}
+is closest to our study: its ablation on Mip-NeRF~360 switches pose refinement and random versus predicted points,
+but with dense views (up to several hundred images). We complement it with the sparse regime and add the
+reference-pose condition.
+
+% =====================================================================================================
+\section{Methodology}
+\subsection{Pipeline}
+InstantSplat~\cite{fan2024instantsplat} (commit \texttt{b951567}) runs in three stages.
+(1) MASt3R~\cite{leroy2024mast3r} (ViT-Large checkpoint, 512-pixel input) processes the $n$ training photos and
+returns camera poses, a shared focal length and a dense point cloud with per-point confidence, all in one
+arbitrary similarity frame.
+(2) 3DGS is initialized from the point cloud and trained for 1000 iterations; with pose refinement enabled, the
+training camera poses are optimized jointly with the Gaussians.
+(3) For evaluation, each test camera starts from an initial pose and is optimized for 500 steps against its test
+photo while the Gaussians stay fixed, as is standard for pose-free methods whose frame differs from the dataset
+frame; the image metrics are then computed.
+
+\subsection{Configurations}
+We change exactly one ingredient between the configurations that are compared (Table~\ref{tab:configs}).
+\begin{table}[t]
+\centering
+\caption{The four configurations. Each research question compares two configurations that differ in one
+ingredient only.}
+\label{tab:configs}
+\begin{tabular}{lllll}
+\toprule
+Configuration & Training poses & 3D points & Pose refinement & Used in \\
+\midrule
+C1 & Reference (mapped into MASt3R frame) & MASt3R & Off & RQ1 \\
+C2 & MASt3R & MASt3R & Off & RQ1, RQ3 \\
+C3 (InstantSplat) & MASt3R & MASt3R & On & RQ2, RQ3 \\
+C4 & MASt3R & Random & On & RQ2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{C1, reference poses.} The reference poses of Mip-NeRF~360 were computed by COLMAP from all images and live
+in a different frame from the MASt3R output. We fit one similarity transform (scale, rotation, translation) from
+the reference to the MASt3R frame with the method of Umeyama~\cite{umeyama1991}, using the training camera centres
+plus a short point along each camera axis (one tenth of the camera spread), which keeps the fit well posed when
+three cameras are nearly collinear. The mapped reference poses replace the MASt3R training (and test) poses; the
+MASt3R points and focal length are kept unchanged, and refinement is off so that the poses stay exact. We record
+the fit residual (RMS camera-centre distance divided by the scene size) for every run.
+
+\paragraph{C2, predicted poses without refinement.} InstantSplat trained without its pose optimization; we verify
+after every run that the poses did not move.
+
+\paragraph{C4, random points.} The MASt3R point positions are replaced by the same number of points drawn
+uniformly (seed~0) in the bounding box of the MASt3R points and the training camera centres. Colours and normals
+are kept, and the per-point confidence, which InstantSplat uses to scale learning rates, is set to its mean value
+because random points have no confidence. A validation step checks the point count, file layout, bounding box and
+that all other files are unchanged.
+
+% =====================================================================================================
+\section{Experimental Setup}
+\subsection{Dataset and Split}
+ Eight scenes of Mip-NeRF~360~\cite{barron2022mipnerf360} (bicycle, garden, stump, treehill, bonsai,
+counter, kitchen, room) at the \texttt{images\_8} resolution. Following Free360~\cite{bao2025free360}, every eighth
+photo is a test photo (16 to 39 per scene) and the $n \in \{3, 6, 9\}$ training photos are spread evenly by photo
+index over the remaining photos. The same photo lists are used for all configurations; there is no validation set
+and no setting was tuned on the test photos.
+
+\subsection{Test-Pose Initialization}
+ InstantSplat's default start for the test cameras was 80--90$^\circ$ off in
+these 360$^\circ$ scenes, which makes the 500-step test-pose optimization unreliable. For all configurations we
+therefore start each test camera from its reference pose mapped into the reconstruction frame by a similarity
+transform fitted on the training cameras (same rule for all configurations).
+
+\subsection{Metrics}
+ PSNR, SSIM~\cite{wang2004ssim} and LPIPS~\cite{zhang2018lpips} over all test photos (InstantSplat's
+evaluation script). For the training cameras we report the mean rotation error and the absolute trajectory error
+(ATE) after a similarity alignment to the reference cameras, with ATE divided by the scene size; ATE is only
+comparable within one view count. InstantSplat's own pose metric mixes camera-to-world and world-to-camera
+conventions, so we use our own implementation, which passes synthetic tests (identity, similarity invariance and a
+known 10$^\circ$ error).
+
+\subsection{Statistical Analysis}
+ Each research question is a paired difference per scene (same photos, one ingredient
+changed). For each view count we report the mean difference over the eight scenes, a 95\% $t$-interval, the
+two-sided Wilcoxon signed-rank test~\cite{wilcoxon1945} and the number of scenes with a positive difference. With
+eight scenes the smallest attainable Wilcoxon $p$-value is 0.0078. ``All views'' averages the three differences of
+each scene first, so the eight values remain independent. We do not correct for multiple comparisons and read the
+results by effect size and consistency across scenes. Repeating one configuration gave differences of about
+0.3~dB, which we use as a practical noise level.
+
+\subsection{Implementation Details}
+ All 96 runs used the same code (InstantSplat commit \texttt{b951567} plus our scripts),
+the same settings (1000 training iterations, 500 test-pose steps, seed~0) and NVIDIA T4 GPUs (16~GB) on Google Colab,
+over several sessions. The MASt3R output is computed once per scene and view count and reused by all
+configurations after a check of the commit and the photo names, so the four configurations start from identical
+predictions. A run counts as finished only when all its results are written, and automatic checks confirm after
+every run that the poses moved only when refinement was on, that the C1 cameras equal the reference cameras, that
+the C1 and C4 switches passed their validation, and that every test photo was rendered.
+
+% =====================================================================================================
+\section{Results}
+\subsection{Baseline Reproduction}
+Our full InstantSplat runs (C3) match the InstantSplat numbers reported by Free360~\cite{bao2025free360} within
+0.7~dB PSNR at every view count (Table~\ref{tab:free360}). The remaining gap is plausibly explained by
+resolution: Free360 evaluates the indoor scenes at \texttt{images\_4}, we use \texttt{images\_8} everywhere.
+
+\begin{table}[t]
+\centering
+\caption{Full InstantSplat (C3) compared with the InstantSplat results reported by Free360~\cite{bao2025free360}
+on the same eight Mip-NeRF~360 scenes (means over scenes).}
+\label{tab:free360}
+\input{\tabdir/tab_free360.tex}
+\end{table}
+
+\subsection{Main Results}
+Table~\ref{tab:main} and Figure~\ref{fig:views} give the mean quality of the four configurations, and
+Table~\ref{tab:effects} and Figure~\ref{fig:effects} the paired effects. Per-scene results for all 96 runs are in
+Appendix~\ref{app:perscene}.
+
+\begin{table}[t]
+\centering
+\caption{Mean over the eight scenes for 3, 6 and 9 training views. Bold: best value per column.}
+\label{tab:main}
+\resizebox{\textwidth}{!}{\input{\tabdir/tab_main.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_quality_vs_views.pdf}
+\caption{Image quality against the number of training views (mean $\pm$ standard deviation over the eight scenes).
+C1, C2 and C3 nearly coincide; random points (C4) fall behind as views are added, most clearly in LPIPS.}
+\label{fig:views}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Paired effects of the three ingredients (difference between the two configurations, per scene, then
+averaged; $n = 8$ scenes). $+$/$n$: scenes with a positive PSNR difference. A negative $\Delta$LPIPS means the
+first configuration is better. $p$: two-sided Wilcoxon signed-rank test.}
+\label{tab:effects}
+\resizebox{\textwidth}{!}{\input{\tabdir/tab_effects.tex}}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_effects_per_scene.pdf}
+\caption{PSNR difference for each research question. Dots: scenes; bars: mean; black lines: 95\% confidence
+interval; shaded band: $\pm$0.3~dB run-to-run noise.}
+\label{fig:effects}
+\end{figure}
+
+\paragraph{RQ2: the predicted points are the decisive ingredient.}
+Replacing the MASt3R points by random points (C4 versus C3) worsens LPIPS in all eight scenes at every view count,
+by 0.119, 0.172 and 0.221 at 3, 6 and 9 views ($p = 0.008$, the smallest attainable value). The PSNR loss grows
+with the number of views: $+0.49$~dB at 3 views (4 of 8 scenes, interval includes zero), $+1.43$~dB at 6 views and
+$+1.90$~dB at 9 views (7 of 8 scenes, 95\% CI $[+0.46, +3.34]$). At 3 views, random points even reach a higher PSNR
+in four scenes, but always with a clearly worse LPIPS (Figure~\ref{fig:c4}): with three photos, a blurry rendering
+can score well on PSNR while losing all fine structure, as in the garden example of Figure~\ref{fig:renders}. The
+largest single loss is treehill at 3 views ($-3.40$~dB).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.55\textwidth]{fig_c4_psnr_vs_lpips.pdf}
+\caption{Random points (C4) minus MASt3R points (C3), one marker per scene and view count. Every marker lies above
+zero in LPIPS (worse), even where PSNR is higher.}
+\label{fig:c4}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{renders_garden_3views.png}\\[2pt]
+\includegraphics[width=\textwidth]{renders_bonsai_3views.png}
+\caption{The same test photo (middle of the test list, not hand-picked) rendered by every configuration from 3
+training views. Top: garden, where random points (C4) lose all fine structure. Bottom: bonsai, where C4 is close
+to the others.}
+\label{fig:renders}
+\end{figure}
+
+\paragraph{RQ3: pose refinement has no measurable effect.}
+Turning refinement on (C3 versus C2) changes PSNR by $-0.06$, $-0.05$ and $-0.02$~dB at 3, 6 and 9 views; the
+all-views mean is $-0.04$~dB (95\% CI $[-0.14, +0.05]$, $p = 0.46$), well inside the noise level, and SSIM and
+LPIPS do not change either. Table~\ref{tab:pose} shows why: refinement reduces the mean rotation error of the
+training cameras only from 3.20$^\circ$ to 3.09$^\circ$ at 3 views and by 0.01$^\circ$ at 6 and 9 views. With random
+points (C4), refinement even increases the rotation error slightly (3.20$^\circ$ to 3.24$^\circ$ at 3 views,
+1.57$^\circ$ to 1.65$^\circ$ at 9 views).
+
+\begin{table}[t]
+\centering
+\caption{Pose error of the training cameras before and after training (mean over scenes). C1 is exact by
+construction. ATE is divided by the scene size and comparable only within one view count.}
+\label{tab:pose}
+\resizebox{0.85\textwidth}{!}{\input{\tabdir/tab_pose.tex}}
+\end{table}
+
+\paragraph{RQ1: accurate reference poses do not help.}
+Replacing the MASt3R training poses by the reference poses (C1 versus C2, both without refinement) lowers PSNR by
+0.17, 0.22 and 0.19~dB at 3, 6 and 9 views, and by 0.20~dB over all views (95\% CI $[-0.34, -0.05]$, $p = 0.039$,
+positive in only one scene). LPIPS is worse with reference poses in all eight scenes over all views ($p = 0.008$).
+The effect is small, close to the noise level, but consistent in sign. It occurs although the MASt3R poses are
+clearly imperfect (mean rotation error 1.6--3.2$^\circ$, Table~\ref{tab:pose}) and although C1 also receives an exact
+starting point for the test cameras. In the stump scene at 6 views, where MASt3R's poses fail (rotation error
+10.1$^\circ$), the reference poses gain only 0.14~dB.
+
+\paragraph{Robustness of RQ1 to the frame alignment.}
+For eight C1 runs the similarity fit between the reference and the MASt3R cameras leaves a residual above 5\% of the
+scene size (bonsai at all view counts, stump at all view counts, bicycle at 6 and 9 views). These residuals track the
+MASt3R pose error itself. Removing these runs does not change the conclusion (Table~\ref{tab:c1clean}): the
+all-views difference becomes $-0.25$~dB (95\% CI $[-0.41, -0.08]$, 0 of 5 scenes positive).
+
+\begin{table}[t]
+\centering
+\caption{RQ1 without the eight C1 runs whose alignment residual exceeds 5\% of the scene size. $n$ is the number of
+remaining scenes; ``all'' uses only scenes with all three view counts.}
+\label{tab:c1clean}
+\resizebox{\textwidth}{!}{\input{\tabdir/tab_effects_c1_clean.tex}}
+\end{table}
+
+\subsection{Cost}
+A run takes about 9, 14 and 18 minutes on a T4 for 3, 6 and 9 views, including the MASt3R stage, with a peak GPU
+memory below 5~GB (Table~\ref{tab:time}). Most of the time is spent in the test-pose optimization of the
+evaluation, not in training. The configurations differ little in cost, so the choice between them is a question
+of quality only.
+
+\begin{table}[t]
+\centering
+\caption{Mean time per run on an NVIDIA T4 in minutes, including the MASt3R stage and evaluation.}
+\label{tab:time}
+\input{\tabdir/tab_time.tex}
+\end{table}
+
+% =====================================================================================================
+\section{Discussion}
+\paragraph{Sparse views reverse the dense-view picture.}
+In the dense-view ablation of VGGT-X~\cite{liu2025vggtx}, pose refinement was essential and random points were about
+as good as predicted points. With 3 to 9 views we observe the opposite on the same dataset: refinement contributes
+nothing, while predicted points are indispensable and become more important as views are added. A plausible
+reading is that with many photos the optimization recovers the geometry from multi-view constraints whatever the
+initialization, and has enough signal to correct the poses; with few photos, the initial points are the main
+source of 3D structure, and the photometric signal is too weak to correct the poses.
+
+\paragraph{Why reference poses do not help.}
+MASt3R predicts poses, points and focal length jointly from the same images, so its errors are mutually consistent:
+its points project correctly into its own (imperfect) cameras. The reference cameras are more accurate in an absolute
+sense, but after the similarity mapping they no longer match the MASt3R point cloud and focal length exactly, and
+the Gaussians must absorb the mismatch. Our results therefore suggest that, in this regime, \emph{consistency}
+between points and cameras matters more than camera accuracy alone. We note that this is a hypothesis consistent
+with the data, not a proven mechanism; testing it requires reference poses with points and intrinsics that are
+consistent with them.
+
+\paragraph{Why refinement does little.}
+With 1000 iterations and InstantSplat's default settings, the poses move very little (Table~\ref{tab:pose}).
+The Gaussians can compensate small pose errors by shifting themselves, so the photometric loss gives little reason
+to move the cameras. Longer schedules or different learning rates may change this; we kept the published defaults to
+study the pipeline as used in practice.
+
+\paragraph{Practical implications.}
+For sparse-view 3DGS with foundation models, effort is best spent on the quality of the predicted geometry. Running
+pose refinement or injecting externally estimated poses brings no gain at this scale. PSNR alone can hide large
+perceptual losses at very few views, so LPIPS should be reported alongside it.
+
+\subsection{Limitations}
+\begin{itemize}
+  \item One dataset (Mip-NeRF~360, eight scenes) and one pipeline (InstantSplat with MASt3R); other foundation models
+        and datasets may behave differently.
+  \item One run per configuration (seed~0); the noise level of about 0.3~dB comes from a repeated configuration, not
+        from a full seed study, and the RQ1 effect is of similar size.
+  \item The \texttt{images\_8} resolution is used for all scenes, while Free360 uses \texttt{images\_4} indoors.
+  \item MASt3R's 512-pixel input crop makes the vertical focal length about 3.75\% too large; this affects all
+        configurations equally, including C1, which keeps the MASt3R intrinsics.
+  \item With the even spacing by photo index, the three training views cover only one side of some outdoor scenes.
+  \item The C1 test cameras start from an exact pose, the others from an aligned estimate; this favours C1 and
+        therefore does not explain its lower quality.
+  \item The runs were executed over several Colab sessions; all used the same code version and GPU type, and each
+        run records its software environment.
+  \item No correction for multiple comparisons is applied; with eight scenes the tests have limited power, so we
+        emphasize effect sizes and their consistency across scenes.
+\end{itemize}
+
+% =====================================================================================================
+\section{Conclusion}
+We separated the three ingredients of foundation-model-based sparse-view 3DGS in a controlled ablation of
+InstantSplat on Mip-NeRF~360 with 3, 6 and 9 views. The predicted 3D points are decisive, pose refinement has no
+measurable effect, and accurate reference poses do not improve, but slightly lower, quality. These results differ
+from dense-view findings and point to the consistency of the predicted geometry as the key property. Future work
+should test other foundation models and datasets, repeat the study over several seeds, and complete the design with
+reference poses combined with refinement and with geometry consistent with the reference cameras.
+
+\section*{Data Availability}
+\todo{Link to the public repository (code, notebook, per-run results, logs and the exact training and test photo
+lists) to be added at submission.}
+
+\section*{Acknowledgment}
+\todo{Acknowledgments to be added.}
+\todo{Required by IEEE Access: AI-use disclosure. State that Claude (Anthropic) was used to help write the analysis
+scripts and to draft parts of the manuscript text, name the affected sections, and state that the authors checked
+all content, numbers and references.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\appendix
+\section{Per-Scene Results}
+\label{app:perscene}
+\begin{table}[h]
+\centering
+\caption{PSNR and LPIPS of all 96 runs.}
+\label{tab:perscene}
+\resizebox{\textwidth}{!}{\input{\tabdir/tab_per_scene.tex}}
+\end{table}
+
+\end{document}

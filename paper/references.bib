@@ -1,0 +1,223 @@
+% References for the paper (IEEE numbered style via IEEEtran.bst).
+% Verified 22 Dec 2026: every arXiv entry below was checked against its arXiv abstract page (title, full author
+% list, year, Comments / Journal-ref fields). A venue is given only where the arXiv page or the publisher states it.
+% Venues NOT stated on arXiv (cited as preprints until confirmed in the proceedings): SPARS3R (CVPR 2025?),
+% MS-GS (NeurIPS 2025?), FSGS (ECCV 2024?), NoPoSplat (ICLR 2025?), CF-3DGS (CVPR 2024?).
+% Removed: DPR-Splat (IROS 2025) - could not be confirmed (no arXiv entry, researchr unreachable).
+% Standard references (3DGS, NeRF, Mip-NeRF 360, COLMAP, DUSt3R, MASt3R, SSIM, LPIPS, Umeyama, Wilcoxon) are
+% well-known publications; check page numbers against the publisher before submission.
+
+% ---------------------------------------------------------------- foundations
+@article{kerbl2023gaussian,
+  author  = {Kerbl, Bernhard and Kopanas, Georgios and Leimk{\"u}hler, Thomas and Drettakis, George},
+  title   = {{3D} {G}aussian Splatting for Real-Time Radiance Field Rendering},
+  journal = {ACM Transactions on Graphics},
+  volume  = {42},
+  number  = {4},
+  year    = {2023}
+}
+
+@inproceedings{mildenhall2020nerf,
+  author    = {Mildenhall, Ben and Srinivasan, Pratul P. and Tancik, Matthew and Barron, Jonathan T. and Ramamoorthi, Ravi and Ng, Ren},
+  title     = {{NeRF}: Representing Scenes as Neural Radiance Fields for View Synthesis},
+  booktitle = {Proc. European Conference on Computer Vision (ECCV)},
+  year      = {2020}
+}
+
+@inproceedings{barron2022mipnerf360,
+  author    = {Barron, Jonathan T. and Mildenhall, Ben and Verbin, Dor and Srinivasan, Pratul P. and Hedman, Peter},
+  title     = {Mip-{NeRF} 360: Unbounded Anti-Aliased Neural Radiance Fields},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2022}
+}
+
+@inproceedings{schoenberger2016sfm,
+  author    = {Sch{\"o}nberger, Johannes L. and Frahm, Jan-Michael},
+  title     = {Structure-from-Motion Revisited},
+  booktitle = {Proc. IEEE Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2016}
+}
+
+% ---------------------------------------------------------------- 3D foundation models
+@inproceedings{wang2024dust3r,
+  author    = {Wang, Shuzhe and Leroy, Vincent and Cabon, Yohann and Chidlovskii, Boris and Revaud, J{\'e}r{\^o}me},
+  title     = {{DUSt3R}: Geometric {3D} Vision Made Easy},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2024}
+}
+
+@inproceedings{leroy2024mast3r,
+  author    = {Leroy, Vincent and Cabon, Yohann and Revaud, J{\'e}r{\^o}me},
+  title     = {Grounding Image Matching in {3D} with {MASt3R}},
+  booktitle = {Proc. European Conference on Computer Vision (ECCV)},
+  year      = {2024}
+}
+
+@inproceedings{wang2025vggt,
+  author    = {Wang, Jianyuan and Chen, Minghao and Karaev, Nikita and Vedaldi, Andrea and Rupprecht, Christian and Novotny, David},
+  title     = {{VGGT}: Visual Geometry Grounded Transformer},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2025}
+}
+
+% ---------------------------------------------------------------- sparse-view / pose-free 3DGS
+@misc{fan2024instantsplat,
+  author = {Fan, Zhiwen and Cong, Wenyan and Wen, Kairun and Wang, Kevin and Zhang, Jian and Ding, Xinghao and Xu, Danfei and Ivanovic, Boris and Pavone, Marco and Pavlakos, Georgios and Wang, Zhangyang and Wang, Yue},
+  title  = {{InstantSplat}: Sparse-view {G}aussian Splatting in Seconds},
+  year   = {2024},
+  note   = {arXiv:2403.20309 (v6, Jul. 2025)}
+}
+
+@inproceedings{bao2025free360,
+  author    = {Bao, Chong and Zhang, Xiyu and Yu, Zehao and Shi, Jiale and Zhang, Guofeng and Peng, Songyou and Cui, Zhaopeng},
+  title     = {{Free360}: Layered {G}aussian Splatting for Unbounded 360-Degree View Synthesis from Extremely Sparse and Unposed Views},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2025},
+  note      = {arXiv:2503.24382}
+}
+
+@misc{tang2024spars3r,
+  author = {Tang, Yutao and Guo, Yuxiang and Li, Deming and Peng, Cheng},
+  title  = {{SPARS3R}: Semantic Prior Alignment and Regularization for Sparse {3D} Reconstruction},
+  year   = {2024},
+  note   = {arXiv:2411.12592}
+}
+
+@misc{li2025msgs,
+  author = {Li, Deming and Jiang, Kaiwen and Tang, Yutao and Ramamoorthi, Ravi and Chellappa, Rama and Peng, Cheng},
+  title  = {{MS-GS}: Multi-Appearance Sparse-View {3D} {G}aussian Splatting in the Wild},
+  year   = {2025},
+  note   = {arXiv:2509.15548}
+}
+
+@misc{he2025extremely,
+  author = {He, Zongqi and Li, Hanmin and Chan, Kin-Chung and Zuo, Yushen and Xie, Hao and Xiao, Zhe and Xiao, Jun and Lam, Kin-Man},
+  title  = {Enhancing Novel View Synthesis from Extremely Sparse Views with {SfM}-free {3D} {G}aussian Splatting Framework},
+  year   = {2025},
+  note   = {arXiv:2508.15457}
+}
+
+@misc{liu2025vggtx,
+  author = {Liu, Yang and Luo, Chuanchen and Tang, Zimo and Peng, Junran and Zhang, Zhaoxiang},
+  title  = {{VGGT-X}: When {VGGT} Meets Dense Novel View Synthesis},
+  year   = {2025},
+  note   = {arXiv:2509.25191}
+}
+
+@misc{huang2025threergs,
+  author = {Huang, Zhisheng and Wang, Peng and Zhang, Jingdong and Liu, Yuan and Li, Xin and Wang, Wenping},
+  title  = {{3R-GS}: Best Practice in Optimizing Camera Poses Along with {3DGS}},
+  year   = {2025},
+  note   = {arXiv:2504.04294}
+}
+
+@misc{hofer2026pigs,
+  author = {Hofer, Manuel and Steinberger, Markus and K{\"o}hler, Thomas},
+  title  = {{Pi-GS}: Sparse-View {G}aussian Splatting with Dense $\pi^3$ Initialization},
+  year   = {2026},
+  note   = {arXiv:2602.03327}
+}
+
+@inproceedings{dalal2026fast,
+  author    = {Dalal, Anurag and Hagen, Daniel and Robbersmyr, Kjell G. and Knausg{\aa}rd, Kristian Muri},
+  title     = {Fast {3D} Foundation Model Initialized {G}aussian Splatting},
+  booktitle = {Proc. 6th International Conference on Electrical, Computer and Energy Technologies (ICECET)},
+  address   = {Rome, Italy},
+  year      = {2026},
+  doi       = {10.1109/ICECET65726.2026.11633076}
+}
+
+@misc{fu2024cf3dgs,
+  author = {Fu, Yang and Liu, Sifei and Kulkarni, Amey and Kautz, Jan and Efros, Alexei A. and Wang, Xiaolong},
+  title  = {{COLMAP}-Free {3D} {G}aussian Splatting},
+  year   = {2023},
+  note   = {arXiv:2312.07504}
+}
+
+@misc{zhu2024fsgs,
+  author = {Zhu, Zehao and Fan, Zhiwen and Jiang, Yifan and Wang, Zhangyang},
+  title  = {{FSGS}: Real-Time Few-shot View Synthesis using {G}aussian Splatting},
+  year   = {2023},
+  note   = {arXiv:2312.00451}
+}
+
+@misc{foroutan2024evaluating,
+  author = {Foroutan, Yalda and Rebain, Daniel and Yi, Kwang Moo and Tagliasacchi, Andrea},
+  title  = {Evaluating Alternatives to {SFM} Point Cloud Initialization for {G}aussian Splatting},
+  year   = {2024},
+  note   = {arXiv:2404.12547}
+}
+
+@misc{ye2024noposplat,
+  author = {Ye, Botao and Liu, Sifei and Xu, Haofei and Li, Xueting and Pollefeys, Marc and Yang, Ming-Hsuan and Peng, Songyou},
+  title  = {No Pose, No Problem: Surprisingly Simple {3D} {G}aussian Splats from Sparse Unposed Images},
+  year   = {2024},
+  note   = {arXiv:2410.24207}
+}
+
+@misc{younis2025survey,
+  author = {Younis, Tanveer and Cheng, Zhanglin},
+  title  = {Sparse-View {3D} Reconstruction: Recent Advances and Open Challenges},
+  year   = {2025},
+  note   = {arXiv:2507.16406}
+}
+
+@misc{li2025sdigs,
+  author = {Li, Yi-Hsin and Sikora, Thomas and Knorr, Sebastian and Sj{\"o}str{\"o}m, M{\aa}rten},
+  title  = {Segmentation-Driven Initialization for Sparse-view {3D} {G}aussian Splatting},
+  year   = {2025},
+  note   = {arXiv:2509.11853}
+}
+
+@misc{zhou2025initialize,
+  author = {Zhou, Feng and Guo, Wenkai and Cao, Pu and Zhang, Zhicheng and Yin, Jianqin},
+  title  = {Initialize to Generalize: A Stronger Initialization Pipeline for Sparse-View {3DGS}},
+  year   = {2025},
+  note   = {arXiv:2510.17479}
+}
+
+@inproceedings{desiatov2026role,
+  author    = {Desiatov, Ivan and Sattler, Torsten},
+  title     = {The Role of Initialization in {3D} {G}aussian Splatting},
+  booktitle = {Proc. Asian Conference on Computer Vision (ACCV)},
+  year      = {2026},
+  note      = {arXiv:2603.20714}
+}
+
+% ---------------------------------------------------------------- metrics and statistics
+@article{wang2004ssim,
+  author  = {Wang, Zhou and Bovik, Alan C. and Sheikh, Hamid R. and Simoncelli, Eero P.},
+  title   = {Image Quality Assessment: From Error Visibility to Structural Similarity},
+  journal = {IEEE Transactions on Image Processing},
+  volume  = {13},
+  number  = {4},
+  pages   = {600--612},
+  year    = {2004}
+}
+
+@inproceedings{zhang2018lpips,
+  author    = {Zhang, Richard and Isola, Phillip and Efros, Alexei A. and Shechtman, Eli and Wang, Oliver},
+  title     = {The Unreasonable Effectiveness of Deep Features as a Perceptual Metric},
+  booktitle = {Proc. IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  year      = {2018}
+}
+
+@article{umeyama1991,
+  author  = {Umeyama, Shinji},
+  title   = {Least-Squares Estimation of Transformation Parameters Between Two Point Patterns},
+  journal = {IEEE Transactions on Pattern Analysis and Machine Intelligence},
+  volume  = {13},
+  number  = {4},
+  pages   = {376--380},
+  year    = {1991}
+}
+
+@article{wilcoxon1945,
+  author  = {Wilcoxon, Frank},
+  title   = {Individual Comparisons by Ranking Methods},
+  journal = {Biometrics Bulletin},
+  volume  = {1},
+  number  = {6},
+  pages   = {80--83},
+  year    = {1945}
+}
