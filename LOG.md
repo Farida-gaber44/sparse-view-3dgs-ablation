@@ -5,7 +5,7 @@
 **Setup (free Colab, Tesla T4 15 GB)**
 - InstantSplat commit `b951567`, MASt3R `ViTLarge_BaseDecoder_512_catmlpdpt_metric`; Python 3.13, PyTorch 2.14 + CUDA 13.0.
 - Fixes needed on current Colab: `torch.load(..., weights_only=False)` for the MASt3R file; `#include <cstdint>` in the rasterizer; `open3d` must be installed; `np.linalg.linalg.*` -> `np.linalg.*` (NumPy 2).
-- Notebook: `notebooks/01_block1_setup_baseline.ipynb` (Run all; finished runs are skipped).
+- Notebook: `notebooks/01_block1_setup_baseline.ipynb` (Run all; finished runs are skipped). Now in `notebooks/archive/`.
 
 **Protocol (frozen)**
 - Data: Mip-NeRF 360, 8 scenes (flowers excluded), image size `images_8`, 1000 training iterations.
@@ -103,3 +103,24 @@ Read-only review (own checks + a second reviewer + the Free360 paper), then fixe
 - The same 6 baseline runs scored higher on 12 Nov than on 9 Nov in 6/6 cases (+0.02 to +0.26 dB, mean +0.13): run-to-run noise and/or Colab software changes. Rules from now on: run all configurations of a scene in the same session; treat differences < ~0.3 dB as noise unless repeated (3 repeats of key runs).
 - C1 gets an exact test-camera start (reference poses) - report as a limitation. Refinement is nearly inactive at InstantSplat's default pose learning rate - conclusions about RQ3 hold for the default settings.
 - Design notes for the C1 and C4 switches are in notebook 02 (frame/scale, files to rewrite, focal length, per-point confidence).
+
+## Nov-Dec 2026 - Full batch: 96 runs finished (milestone M2)
+
+**Pipeline**
+- `notebooks/00_master_pipeline.ipynb` replaced notebooks 02-05: one Run all = preflight (T4, Drive files, space) -> setup -> smoke test (C1-C4 on garden, 3 views; stops if a switch misbehaves) -> resumable batch with one retry per run and per-run checks -> tables and figures.
+- Code moved from notebooks into `scripts/` (`switches.py`, `pipeline.py`, `report.py`); the notebook embeds the exact files.
+- The batch ran on several free-Colab accounts, each on different scenes, all on Tesla T4, same InstantSplat commit `b951567`, same shared MASt3R cache on Drive.
+
+**Outcome**
+- 96/96 runs finished, 0 failed (`results_final/status.json`). Run time about 9 / 14 / 18 min at 3 / 6 / 9 views; peak GPU memory under 5 GB.
+- 8 C1 runs have an alignment residual above 0.05 of the scene size (bonsai 3/6/9, stump 3/6/9, bicycle 6/9): flagged, reported, and the RQ1 result is shown with and without them.
+- C3 vs Free360's InstantSplat PSNR: 14.78 / 16.27 / 17.19 vs 14.10 / 15.83 / 17.16.
+- RQ2 points (C3 - C4): +0.49 / +1.43 / +1.90 dB; LPIPS better for MASt3R points in 8/8 scenes at every view count.
+- RQ1 poses (C1 - C2): -0.20 dB over all views (95% CI -0.34 to -0.05); reference poses do not help.
+- RQ3 refinement (C3 - C2): -0.04 dB (CI -0.14 to +0.05); rotation error falls by 0.1 deg or less.
+
+## 2026-12-22 - Repository cleaned
+
+**Repository**
+- Notebooks 01-04 and the old run output moved to `notebooks/archive/` (with a README); "(1)" removed from two file names.
+- README rewritten; READMEs added to `scripts/` and `results/`; build outputs (`*.zip`, LaTeX files) ignored.

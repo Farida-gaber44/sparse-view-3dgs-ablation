@@ -8,3 +8,13 @@ outputs/
 *.ckpt
 claude.md
 prompt for Research tools.txt
+
+# build outputs (regenerated, not source)
+*.zip
+paper/*.aux
+paper/*.bbl
+paper/*.blg
+paper/*.log
+paper/*.out
+paper/*.pdf
+paper/*.synctex.gz
