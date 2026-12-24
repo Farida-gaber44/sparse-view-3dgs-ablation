@@ -119,8 +119,28 @@ Read-only review (own checks + a second reviewer + the Free360 paper), then fixe
 - RQ1 poses (C1 - C2): -0.20 dB over all views (95% CI -0.34 to -0.05); reference poses do not help.
 - RQ3 refinement (C3 - C2): -0.04 dB (CI -0.14 to +0.05); rotation error falls by 0.1 deg or less.
 
-## 2026-12-22 - Repository cleaned
+## 2026-12-22 - Paper draft, seed repeats prepared, repository cleaned
+
+**Paper**
+- `scripts/paper_stats.py`: paired statistics (t-interval, Wilcoxon), LaTeX tables and figures straight from `results/all_runs.csv`.
+- References checked against arXiv and the venues (28, all cited); DPR-Splat removed (could not be confirmed).
+- Paper moved to the official IEEE Access template (`paper/`), compiles on Overleaf with pdfLaTeX. Placeholders left: authors, funding, biographies, AI-use disclosure, data link.
+- Then switched to the plain IEEE journal class (IEEEtran, no journal branding) and retitled *An Ablation Study of 3D Point Initialization, Camera Poses, and Pose Refinement in Sparse-View Gaussian Splatting* (neutral title, no finding in it; covers all three research questions). IEEE Access style rules kept (abbreviations defined at first use, italic et al.). Builds locally with Tectonic: 8 pages, no overfull lines. Biographies removed (added only if a journal asks after acceptance).
+- Review fixes: results reordered to RQ1-RQ3 (pose table moved to RQ1); PSNR/SSIM/LPIPS defined at first use; RMS spelled out; per-scene table cited; American spelling; 5 references updated to their published versions after checking the venue pages (FSGS ECCV 2024, CF-3DGS CVPR 2024, NoPoSplat ICLR 2025, MS-GS NeurIPS 2025, SPARS3R CVPR 2025).
+- The 9 remaining arXiv-only references were checked again (22 Dec): none has a confirmed published version yet; recheck VGGT-X and 3R-GS before submission. Added the peer-reviewed survey Liu, Liu & Wang, *Artificial Intelligence Review* 58:215 (2025), to Related Work (29 references).
+
+**Seed repeats (proposal 5.3) - done**
+- Problem found: InstantSplat's `safe_state` hard-codes seed 0, so changing our seed setting would not change C3 at all.
+- `scripts/seeds.py` patches it to read `SPLAT_SEED` (default 0 = old behaviour) and checks the patch before any run.
+- `notebooks/06_seed_repeats.ipynb`: C3, garden + bonsai, 3/6/9 views, seeds 1 and 2 = 12 runs (~2.5 T4 hours). Writes only to `results_seeds/`; seed 0 comes from the 96 runs.
+- Result (12/12 runs, 0 failed; `results/seeds/`): pooled PSNR SD 0.10 dB (SSIM 0.006, LPIPS 0.004, rotation 0.008 deg); SD of the difference of two single runs 0.15 dB; largest range 0.34 dB (bonsai, 3 views). The earlier ~0.3 dB estimate also included Colab software changes.
+- Paper updated: noise paragraph in Statistical Analysis, figure band +-0.15 dB (`paper_stats.py` reads it from `results/seeds/`), RQ1 now 'about four times the noise of an 8-scene mean', limitation reworded. Overleaf updated.
 
 **Repository**
 - Notebooks 01-04 and the old run output moved to `notebooks/archive/` (with a README); "(1)" removed from two file names.
-- README rewritten; READMEs added to `scripts/` and `results/`; build outputs (`*.zip`, LaTeX files) ignored.
+- README rewritten; READMEs added to `scripts/`, `results/`, `paper/`; build outputs (`*.zip`, LaTeX files) ignored.
+
+**Handoff to supervisor (24 Dec 2026)**
+- Everything pushed to GitHub (paper, seed repeats, full READMEs and log); Drive and Overleaf match the repo.
+- Open decisions for the supervisor: target journal, author list (and Mona's role), affiliation and funding, making the repo public (the paper says the code is released), optional C5 run (reference poses + refinement on).
+- Still to fill in `paper/main.tex` (red text): authors, affiliation, funding, corresponding author, data availability, acknowledgment, AI-use disclosure.

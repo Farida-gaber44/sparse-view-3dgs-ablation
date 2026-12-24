@@ -6,9 +6,9 @@
 |---|---|
 | Farida Gaber, Mona Yasser | Dr. Wedad Sallam |
 
-**Status (22 Dec 2026):** all 96 runs finished (0 failed).
+**Status (24 Dec 2026):** all 96 runs finished (0 failed) · seed repeats done (run-to-run noise 0.10 dB SD) · journal paper drafted (IEEE two-column style) and handed to the supervisor for review.
 
-**Quick links:** [Live tracker](https://docs.google.com/spreadsheets/d/1JH4ZOhLBre2fi6JLzDMeKQmHHIarsd1svu3o1-JARoo/edit) · [Shared Drive folder](https://drive.google.com/drive/folders/1VXgL1JKVs8lrfZSx1xRJKzLIpw3f48NM?usp=drive_link) · [Project log](LOG.md)
+**Quick links:** [Live tracker](https://docs.google.com/spreadsheets/d/1JH4ZOhLBre2fi6JLzDMeKQmHHIarsd1svu3o1-JARoo/edit) · [Shared Drive folder](https://drive.google.com/drive/folders/1VXgL1JKVs8lrfZSx1xRJKzLIpw3f48NM?usp=drive_link) · [Project log](LOG.md) · [Paper source](paper/)
 
 ## Overview
 3D Gaussian Splatting (3DGS) builds a 3D scene from photos, but it needs the camera pose of every photo. With only a few photos, the classic tool (COLMAP) often fails. **InstantSplat** solves this with three parts: camera poses predicted by MASt3R, 3D points predicted by MASt3R, and pose refinement during training.
@@ -56,14 +56,17 @@ Full tables, statistics and figures: [`results/paper/tables.md`](results/paper/t
 | [`2-related-work`](2-related-work) | Literature review, novelty check, Elicit and Consensus search results |
 | [`3-tracker`](3-tracker) | Link to the live task tracker |
 | [`4-reports`](4-reports) | Progress report, presentation, Block 2 handover, switch test report |
-| [`notebooks`](notebooks) | `00_master_pipeline` (all 96 runs); old notebooks in `archive/` |
+| [`notebooks`](notebooks) | `00_master_pipeline` (all 96 runs), `06_seed_repeats` (seed repeats); old notebooks in `archive/` |
 | [`scripts`](scripts) | Pipeline, switches, pose error, statistics ([list](scripts/README.md)) |
 | [`results`](results) | All 96 runs as one CSV, plus paper tables and figures ([details](results/README.md)) |
+| [`paper`](paper) | Journal paper *An Ablation Study of 3D Point Initialization, Camera Poses, and Pose Refinement in Sparse-View Gaussian Splatting* (IEEE two-column style, [how to build](paper/README.md)) |
 | [`assets`](assets) | Figures used in documents |
 
 ## Reproduce
 1. **Runs (GPU, Colab):** open [`notebooks/00_master_pipeline.ipynb`](notebooks/00_master_pipeline.ipynb) in Colab, choose a **T4 GPU**, then **Runtime → Run all**. Results go to `3dgs-project/results_final/` on Drive after every run; a restart skips finished runs. (About 22 GPU hours in total; several accounts can each run different scenes.)
-2. **Statistics, tables, figures (CPU):** `python scripts/paper_stats.py` reads `results/all_runs.csv` and writes `results/paper/`.
+2. **Seed repeats (GPU, ~2.5 h):** [`notebooks/06_seed_repeats.ipynb`](notebooks/06_seed_repeats.ipynb), same steps. Writes only to `results_seeds/`.
+3. **Statistics, tables, figures (CPU):** `python scripts/paper_stats.py` reads `results/all_runs.csv` and writes `results/paper/` and `paper/generated/`.
+4. **Paper:** upload `paper/` to Overleaf (pdfLaTeX), or build locally with Tectonic.
 
 ## Built on
 [InstantSplat](https://github.com/NVlabs/InstantSplat) (NVIDIA) · [MASt3R](https://github.com/naver/mast3r) (Naver) · [Mip-NeRF 360 dataset](https://jonbarron.info/mipnerf360/)

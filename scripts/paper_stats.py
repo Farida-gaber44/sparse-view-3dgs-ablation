@@ -25,6 +25,11 @@ import numpy as np
 from scipy import stats
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Run-to-run noise for the shaded band in the effects figure: SD of the PSNR difference between two
+# single runs, measured by the seed repeats (results/seeds/seeds_summary.json). 0.3 dB if not available.
+_SEEDS = ROOT / "results" / "seeds" / "seeds_summary.json"
+NOISE_DB = json.loads(_SEEDS.read_text())["sd_of_a_difference"]["psnr"] if _SEEDS.exists() else 0.3
 CONFIGS = ["C1", "C2", "C3", "C4"]
 VIEWS = [3, 6, 9]
 EFFECTS = [("RQ1 poses (C1 - C2)", "C1", "C2"),
@@ -298,7 +303,7 @@ def figures(cell, scenes, eff, out):
             a.errorbar(j, r["mean"], yerr=[[r["mean"] - r["ci_low"]], [r["ci_high"] - r["mean"]]], color="black", capsize=3)
             a.scatter(j + np.linspace(-0.2, 0.2, len(d)), d, s=12, color="#264653", zorder=3)
         a.axhline(0, color="black", lw=0.8)
-        a.axhspan(-0.3, 0.3, color="#e9a23b", alpha=0.15, lw=0)
+        a.axhspan(-NOISE_DB, NOISE_DB, color="#e9a23b", alpha=0.15, lw=0)
         a.set_xticks(range(len(VIEWS)), [f"{v} views" for v in VIEWS])
         a.set_title(name, fontsize=8)
         a.grid(alpha=0.3, axis="y")

@@ -1,7 +1,7 @@
 # Archive - development notebooks
 
 Development history. Do not use these for new runs.
-The final results come from `../00_master_pipeline.ipynb` (96 runs).
+The final results come from `../00_master_pipeline.ipynb` (96 runs) and `../06_seed_repeats.ipynb` (seed repeats).
 
 | Notebook | What it was for |
 |---|---|
