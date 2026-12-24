@@ -9,9 +9,14 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{url}
+\usepackage{placeins} % \FloatBarrier: keeps floats before the references
 \graphicspath{{figures/}{generated/}}
 \newcommand{\tabdir}{generated}
 \newcommand{\todo}[1]{\textcolor{red}{[#1]}}
+% Tables: footnotesize at natural size (IEEE style); shrunk only if wider than the given width, never enlarged.
+\newsavebox{\fitbox}
+\newcommand{\fittab}[2]{\sbox{\fitbox}{\footnotesize #2}%
+  \ifdim\wd\fitbox>#1\resizebox{#1}{!}{\usebox{\fitbox}}\else\usebox{\fitbox}\fi}
 
 \begin{document}
 
@@ -135,7 +140,7 @@ We change exactly one ingredient between the configurations that are compared (T
 \caption{The four configurations. Each research question compares two configurations that differ in one
 ingredient only.}
 \label{tab:configs}
-\resizebox{\textwidth}{!}{%
+\fittab{\textwidth}{%
 \begin{tabular}{lllll}
 \toprule
 Configuration & Training poses & 3D points & Pose refinement & Used in \\
@@ -229,19 +234,19 @@ resolution: Free360 evaluates the indoor scenes at \texttt{images\_4}, we use \t
 \caption{Full InstantSplat (C3) compared with the InstantSplat results reported by Free360~\cite{bao2025free360}
 on the same eight Mip-NeRF~360 scenes (means over scenes).}
 \label{tab:free360}
-\resizebox{\columnwidth}{!}{\input{\tabdir/tab_free360.tex}}
+\fittab{\columnwidth}{\input{\tabdir/tab_free360.tex}}
 \end{table}
 
 \subsection{Main Results}
 Table~\ref{tab:main} and Fig.~\ref{fig:views} give the mean quality of the four configurations, and
 Table~\ref{tab:effects} and Fig.~\ref{fig:effects} the paired effects. Per-scene results for all 96 runs are in
-Table~\ref{tab:perscene} (Appendix~\ref{app:perscene}).
+Table~\ref{tab:perscene} (Appendix).
 
 \begin{table*}[t]
 \centering
 \caption{Mean over the eight scenes for 3, 6 and 9 training views. Bold: best value per column.}
 \label{tab:main}
-\resizebox{\textwidth}{!}{\input{\tabdir/tab_main.tex}}
+\fittab{\textwidth}{\input{\tabdir/tab_main.tex}}
 \end{table*}
 
 \begin{figure*}[t]
@@ -258,7 +263,7 @@ C1, C2 and C3 nearly coincide; random points (C4) fall behind as views are added
 averaged; $n = 8$ scenes). $+$/$n$: scenes with a positive PSNR difference. A negative $\Delta$LPIPS means the
 first configuration is better. $p$: two-sided Wilcoxon signed-rank test.}
 \label{tab:effects}
-\resizebox{\textwidth}{!}{\input{\tabdir/tab_effects.tex}}
+\fittab{\textwidth}{\input{\tabdir/tab_effects.tex}}
 \end{table*}
 
 \begin{figure*}[t]
@@ -283,7 +288,7 @@ starting point for the test cameras. In the stump scene at 6 views, where MASt3R
 \caption{Pose error of the training cameras before and after training (mean over scenes). C1 is exact by
 construction. ATE is divided by the scene size and comparable only within one view count.}
 \label{tab:pose}
-\resizebox{\columnwidth}{!}{\input{\tabdir/tab_pose.tex}}
+\fittab{\columnwidth}{\input{\tabdir/tab_pose.tex}}
 \end{table}
 
 \subsubsection{Robustness of RQ1 to the frame alignment}
@@ -297,7 +302,7 @@ all-views difference becomes $-0.25$~dB (95\% CI $[-0.41, -0.08]$, 0 of 5 scenes
 \caption{RQ1 without the eight C1 runs whose alignment residual exceeds 5\% of the scene size. $n$ is the number of
 remaining scenes; ``all'' uses only scenes with all three view counts.}
 \label{tab:c1clean}
-\resizebox{\textwidth}{!}{\input{\tabdir/tab_effects_c1_clean.tex}}
+\fittab{\textwidth}{\input{\tabdir/tab_effects_c1_clean.tex}}
 \end{table*}
 
 \subsubsection{RQ2: the predicted points are the decisive ingredient}
@@ -345,7 +350,7 @@ of quality only.
 \centering
 \caption{Mean time per run on an NVIDIA T4 in minutes, including the MASt3R stage and evaluation.}
 \label{tab:time}
-\resizebox{\columnwidth}{!}{\input{\tabdir/tab_time.tex}}
+\fittab{\columnwidth}{\input{\tabdir/tab_time.tex}}
 \end{table}
 
 % =====================================================================================================
@@ -396,6 +401,14 @@ perceptual losses at very few views, so LPIPS should be reported alongside it.
         emphasize effect sizes and their consistency across scenes.
 \end{itemize}
 
+% Per-scene table (Appendix): code placed here so the full-width float prints before the references.
+\begin{table*}[t]
+\centering
+\caption{PSNR and LPIPS of all 96 runs.}
+\label{tab:perscene}
+\fittab{\textwidth}{\input{\tabdir/tab_per_scene.tex}}
+\end{table*}
+
 % =====================================================================================================
 \section{Conclusion}
 We separated the three ingredients of foundation-model-based sparse-view 3DGS in a controlled ablation of
@@ -405,15 +418,13 @@ from dense-view findings and point to the consistency of the predicted geometry 
 should test other foundation models and datasets, repeat all configurations over several seeds, and complete the design with
 reference poses combined with refinement and with geometry consistent with the reference cameras.
 
-\appendices
+\appendix
 \section{Per-Scene Results}
 \label{app:perscene}
-\begin{table*}[t]
-\centering
-\caption{PSNR and LPIPS of all 96 runs.}
-\label{tab:perscene}
-\resizebox{\textwidth}{!}{\input{\tabdir/tab_per_scene.tex}}
-\end{table*}
+Table~\ref{tab:perscene} lists the PSNR and LPIPS of every run (8 scenes $\times$ 3 view counts $\times$ 4 configurations).
+
+% Print every pending table or figure before the back matter, so none can land after the references.
+\FloatBarrier
 
 \section*{Data Availability}
 \todo{Link to the public repository (code, notebook, per-run results, logs and the exact training and test photo
@@ -426,6 +437,9 @@ scripts and to draft parts of the manuscript text, name the affected sections, a
 all content, numbers and references.}
 
 
+% Balance the two columns of the last page (IEEEtran method): column break before reference [26].
+% Depends on the Overleaf layout; change or remove the number if the text above changes.
+\IEEEtriggeratref{26}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
